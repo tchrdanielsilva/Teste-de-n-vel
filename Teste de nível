@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste de Nivelamento de Inglês</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen py-12 px-4">
+    <div class="container mx-auto max-w-3xl">
+        <!-- Formulário do Quiz -->
+        <div id="form-container" class="bg-white p-6 sm:p-8 rounded-xl shadow-lg transition-all duration-500">
+            <div class="border-l-4 border-purple-600 pl-4 mb-8">
+                <h1 class="text-3xl font-bold text-gray-800">Teste de Nivelamento de Inglês</h1>
+                <p class="text-gray-600 mt-2">Escolha a melhor opção para completar cada frase e descubra seu nível de proficiência.</p>
+            </div>
+            <form id="quiz-form">
+                <!-- As perguntas serão inseridas aqui pelo JavaScript -->
+            </form>
+            <div class="mt-8">
+                <button type="submit" form="quiz-form" class="w-full bg-purple-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 transition-colors duration-300 shadow-md">
+                    Verificar Resultado
+                </button>
+            </div>
+        </div>
+
+        <!-- Tela de Resultados -->
+        <div id="result-container" class="bg-white p-6 sm:p-8 rounded-xl shadow-lg mt-8 hidden transition-all duration-500">
+             <div class="border-l-4 border-green-500 pl-4 mb-6">
+                <h2 class="text-3xl font-bold text-gray-800">Seu Resultado</h2>
+            </div>
+            <div class="text-center">
+                <p class="text-lg text-gray-600">Você acertou <span id="score" class="font-bold text-2xl text-purple-600"></span> de 20 perguntas.</p>
+                <p class="text-xl text-gray-800 mt-4">Seu nível provável é:</p>
+                <p id="level" class="text-4xl font-extrabold text-green-600 my-4"></p>
+                <p id="level-description" class="text-gray-600 max-w-md mx-auto"></p>
+            </div>
+            <div class="mt-8 text-center">
+                 <button id="restart-btn" class="bg-gray-200 text-gray-700 font-bold py-2 px-6 rounded-lg hover:bg-gray-300 transition-colors duration-300">
+                    Tentar Novamente
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const quizData = [
+                // A1
+                { level: 'A1', question: "Hello, what is ______ name?", options: ["you", "your", "you're", "yours"], answer: "your" },
+                { level: 'A1', question: "I ______ from Brazil.", options: ["is", "are", "am", "be"], answer: "am" },
+                { level: 'A1', question: "She has two ______.", options: ["child", "childs", "children", "childrens"], answer: "children" },
+                { level: 'A1', question: "______ is your favorite color?", options: ["Who", "Where", "What", "When"], answer: "What" },
+                { level: 'A1', question: "They ______ like coffee.", options: ["doesn't", "not", "no", "don't"], answer: "don't" },
+                // A2
+                { level: 'A2', question: "I ______ to the cinema yesterday.", options: ["go", "goed", "went", "gone"], answer: "went" },
+                { level: 'A2', question: "Can you help me? I'm looking ______ the train station.", options: ["for", "at", "to", "in"], answer: "for" },
+                { level: 'A2', question: "This book is ______ than the last one I read.", options: ["more interesting", "interestinger", "most interesting", "interesting"], answer: "more interesting" },
+                { level: 'A2', question: "She usually ______ TV in the evening.", options: ["watch", "watches", "is watching", "watched"], answer: "watches" },
+                { level: 'A2', question: "There isn't ______ milk in the fridge.", options: ["some", "a", "any", "many"], answer: "any" },
+                // B1
+                { level: 'B1', question: "If I had more money, I ______ travel the world.", options: ["will", "can", "would", "have"], answer: "would" },
+                { level: 'B1', question: "He has been living in London ______ 2015.", options: ["for", "since", "at", "from"], answer: "since" },
+                { level: 'B1', question: "This is the house ______ I was born.", options: ["which", "who", "where", "what"], answer: "where" },
+                { level: 'B1', question: "You ______ have told me you were coming! I would have prepared something.", options: ["must", "should", "can", "will"], answer: "should" },
+                { level: 'B1', question: "The movie, ______ was directed by a famous filmmaker, won several awards.", options: ["that", "who", "which", "whose"], answer: "which" },
+                // B2
+                { level: 'B2', question: "By the time we arrived, the concert ______.", options: ["already started", "has already started", "had already started", "would already start"], answer: "had already started" },
+                { level: 'B2', question: "______ the bad weather, the picnic was a great success.", options: ["Although", "In spite", "Despite", "However"], answer: "Despite" },
+                { level: 'B2', question: "He is not used to ______ so early in the morning.", options: ["wake up", "waking up", "woke up", "have woken up"], answer: "waking up" },
+                { level: 'B2', question: "I wish I ______ more attention in class when I was younger.", options: ["paid", "have paid", "would pay", "had paid"], answer: "had paid" },
+                { level: 'B2', question: "Not only ______ the exam, but she also got the highest score in the class.", options: ["she passed", "did she pass", "she has passed", "she did pass"], answer: "did she pass" },
+            ];
+
+            const levelDescriptions = {
+                'Iniciante (A1)': "Você consegue compreender e usar expressões familiares e cotidianas, além de frases básicas. Consegue se apresentar e fazer perguntas e respostas simples sobre detalhes pessoais.",
+                'Básico (A2)': "Você consegue compreender frases e expressões de uso frequente relacionadas a áreas de relevância imediata. Consegue se comunicar em tarefas simples e rotineiras que exigem uma troca de informação direta.",
+                'Intermediário (B1)': "Você consegue compreender os pontos principais de conversas sobre assuntos familiares. É capaz de lidar com a maioria das situações que podem surgir enquanto viaja e pode produzir textos simples sobre tópicos de interesse pessoal.",
+                'Intermediário Superior (B2)': "Você consegue compreender as ideias principais de textos complexos sobre tópicos concretos e abstratos. Pode interagir com um grau de fluência e espontaneidade que torna a interação com falantes nativos possível sem esforço.",
+                'Avançado (C1)': "Seu conhecimento é muito forte. Você provavelmente consegue se expressar de forma fluente e espontânea. Este teste é um bom indicador, e seu nível pode ser C1 ou superior."
+            };
+
+            const form = document.getElementById('quiz-form');
+            const resultContainer = document.getElementById('result-container');
+            const formContainer = document.getElementById('form-container');
+            const scoreEl = document.getElementById('score');
+            const levelEl = document.getElementById('level');
+            const levelDescriptionEl = document.getElementById('level-description');
+            const restartBtn = document.getElementById('restart-btn');
+
+            let currentLevelHeader = '';
+
+            // Função para renderizar o formulário
+            function renderForm() {
+                quizData.forEach((q, index) => {
+                    if (q.level !== currentLevelHeader) {
+                        currentLevelHeader = q.level;
+                        const levelHeader = document.createElement('div');
+                        levelHeader.className = "mt-8 mb-4 pt-4 border-t";
+                        levelHeader.innerHTML = `<h2 class="text-xl font-bold text-purple-700">Nível ${currentLevelHeader}</h2>`;
+                        form.appendChild(levelHeader);
+                    }
+                    
+                    const questionEl = document.createElement('div');
+                    questionEl.className = 'mb-6 p-4 rounded-lg bg-gray-50';
+                    
+                    const questionTitle = document.createElement('p');
+                    questionTitle.className = 'font-semibold text-gray-800 mb-3';
+                    questionTitle.innerText = `${index + 1}. ${q.question}`;
+                    questionEl.appendChild(questionTitle);
+                    
+                    const optionsContainer = document.createElement('div');
+                    optionsContainer.className = 'space-y-2';
+                    q.options.forEach(option => {
+                        const label = document.createElement('label');
+                        label.className = 'flex items-center p-3 rounded-md hover:bg-purple-100 cursor-pointer transition-colors duration-200 border border-transparent has-[:checked]:bg-purple-100 has-[:checked]:border-purple-300';
+                        
+                        const radio = document.createElement('input');
+                        radio.type = 'radio';
+                        radio.name = `question${index}`;
+                        radio.value = option;
+                        radio.className = 'mr-3 h-4 w-4 text-purple-600 focus:ring-purple-500 border-gray-300';
+                        radio.required = true;
+                        
+                        const optionText = document.createElement('span');
+                        optionText.className = 'text-gray-700';
+                        optionText.innerText = option;
+                        
+                        label.appendChild(radio);
+                        label.appendChild(optionText);
+                        optionsContainer.appendChild(label);
+                    });
+                    
+                    questionEl.appendChild(optionsContainer);
+                    form.appendChild(questionEl);
+                });
+            }
+
+            // Função para lidar com o envio do formulário
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                let score = 0;
+                const scoresByLevel = { A1: 0, A2: 0, B1: 0, B2: 0 };
+    
+                quizData.forEach((q, index) => {
+                    const formData = new FormData(form);
+                    const userAnswer = formData.get(`question${index}`);
+                    
+                    if (userAnswer === q.answer) {
+                        score++;
+                        scoresByLevel[q.level]++;
+                    }
+                });
+
+                // Lógica para determinar o nível
+                let finalLevel = 'Iniciante (A1)';
+                if (scoresByLevel.A1 >= 4) { // Precisa de uma base sólida em A1
+                    finalLevel = 'Básico (A2)';
+                    if (scoresByLevel.A2 >= 3) { // Mostra conhecimento de A2
+                        finalLevel = 'Intermediário (B1)';
+                        if (scoresByLevel.B1 >= 3) { // Mostra conhecimento de B1
+                             finalLevel = 'Intermediário Superior (B2)';
+                             if (scoresByLevel.B2 >= 4) { // Mostra um forte conhecimento de B2
+                                finalLevel = 'Avançado (C1)';
+                             }
+                        }
+                    }
+                }
+                
+                const description = levelDescriptions[finalLevel];
+                
+                // Exibir resultados
+                scoreEl.innerText = score;
+                levelEl.innerText = finalLevel;
+                levelDescriptionEl.innerText = description;
+                
+                formContainer.classList.add('hidden');
+                resultContainer.classList.remove('hidden');
+                window.scrollTo(0, 0);
+            });
+
+            // Função para reiniciar o teste
+            restartBtn.addEventListener('click', () => {
+                form.reset();
+                resultContainer.classList.add('hidden');
+                formContainer.classList.remove('hidden');
+                window.scrollTo(0, 0);
+            });
+
+            // Inicia a renderização do formulário
+            renderForm();
+        });
+    </script>
+</body>
+</html>
